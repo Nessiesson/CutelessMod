@@ -72,15 +72,17 @@ public abstract class MixinTileEntityPistonRenderer {
 			return true;
 		}
 
-		// Cache miss: render with no translation so the captured vertices are translation-free.
-		// The real translation is applied when the cached quads are replayed via putPosition.
+		// Cache miss: render relative to the block position so the captured vertices stay small.
+		// Vanilla would add the absolute block position, which loses sub-millimetre precision in
+		// floats far from the origin and makes pistons visibly shake. The block position plus the
+		// real translation are added back when the cached quads are replayed via putPosition.
 		final double x = this.cleancuteless$translationX;
 		final double y = this.cleancuteless$translationY;
 		final double z = this.cleancuteless$translationZ;
 		final BufferBuilder.State before = buffer.getVertexState();
 		boolean result = false;
 		int[] raw = null;
-		buffer.setTranslation(0D, 0D, 0D);
+		buffer.setTranslation(-pos.getX(), -pos.getY(), -pos.getZ());
 		try {
 			result = renderer.renderModel(worldAccess, model, state, pos, buffer, checkSides);
 			final int[] beforeData = before.getRawBuffer();

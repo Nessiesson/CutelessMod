@@ -37,8 +37,9 @@ public final class PistonModelCache {
 	}
 
 	/**
-	 * Replays a cached model into {@code buffer}. The buffer's current translation is applied by
-	 * {@link BufferBuilder#putPosition(double, double, double)}.
+	 * Replays a cached model into {@code buffer}. Cached vertices are relative to the block
+	 * position; adding the block position together with the buffer's current translation puts
+	 * them back where vanilla would have rendered them.
 	 *
 	 * @return true when a cached model was emitted
 	 */
@@ -51,7 +52,9 @@ public final class PistonModelCache {
 		}
 		for (final int[] quad : quads) {
 			buffer.addVertexData(quad);
-			buffer.putPosition(0D, 0D, 0D); // applies the buffer's current translation
+			// Vanilla adds (block position + buffer translation) here. The cached vertices are
+			// block-relative, so the block position must be supplied for the math to line up.
+			buffer.putPosition(pos.getX(), pos.getY(), pos.getZ());
 		}
 		return true;
 	}
